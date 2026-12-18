@@ -1,0 +1,35 @@
+# OPM Flow output of your own runs
+my_runs/
+
+# Output of the case-study runs (history restart and Everest results)
+casestudies/*/data/hist/
+casestudies/*/everest/everest_output/
+
+# Flow output written next to a deck when run without --output-dir
+*.PRT
+*.DBG
+*.EGRID
+*.INIT
+*.SMSPEC
+*.UNSMRY
+*.UNRST
+*.RSM
+*.INFOSTEP
+*.INFOITER
+*.OPMRST
+*.ESMRY
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.env
+
+# Editors and OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
