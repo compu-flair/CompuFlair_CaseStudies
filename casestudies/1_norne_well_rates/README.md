@@ -147,11 +147,13 @@ Use this case to test the optimizer you already have, from any vendor. Optimize 
 
 All results use OPM Flow 2026.04 (Everest 26.0.0rc0 for the Everest run).
 
+**Note: the search on the CompuFlair AI surrogate took 48 seconds. We stopped it there, because it had already beaten Everest's best by several hundred million USD. There are very likely better plans still: a few more minutes of search might find plans worth several hundred million USD more. That is the direct advantage of a surrogate that runs 100,000x faster than the simulator.**
+
 ### Rules
 
-The test only means something if it matches what you can do on your own field. There, you won't have anyone else's best plan.
+The test only means something if it matches what you can do on your own field. **There, you won't have anyone else's best plan.**
 
-1. **Start from the starting plan** (the `initial_guess` values in `config_opt1.yml`), or from a random plan within the bounds. Never start from, or add, a plan you saw in our posts or videos.
+1. **Start from the starting plan** (the `initial_guess` values in `config_opt1.yml`), or from a random plan within the bounds. Never start from, or add, a plan you saw **in our posts or videos**.
 2. **Keep the problem the same:** the 80 controls and their bounds, the prediction deck (`NORNE_PRED.DATA.tmpl`), the history run, `prices.yml` and `npv.py`. Do not shut in or open other wells, and do not change the dates or the intervals.
 3. **Score your best plan in OPM Flow.** Put your controls into `NORNE_PRED.DATA.tmpl`, run it with `flow`, and compute its NPV with `npv.py`, as in the `forward_model` of `config_opt1.yml`:
    ```bash
