@@ -117,7 +117,7 @@ and approve them.
 **4. Check the starting plan.** The app tests the prediction deck at the controls' starting values and at their
 bounds. Then it runs the starting plan once and gives its NPV. It also runs your `npv.py` once on that run and
 compares the two NPVs. They must agree, or the app refuses to start the optimization. In our run both gave
-1,855 million USD (see the version note under [Result](#result)).
+1,859 million USD (see the version note under [Result](#result)).
 
 **5. Start it.** The **Optimize** tab shows the estimate: the number of runs, the hours and the maximum cost.
 Start the optimization there with **Approve**; the tab shows its progress. When it finishes, the assistant runs the best
@@ -130,8 +130,38 @@ app decides how many runs go at once, which changes only how fast the optimizati
 
 ## Result
 
-With 80 batches, and 297 Flow runs, this Everest config raised the NPV from **1,858 million USD** for the starting plan to **2,660 million USD**, an increase of 43 %. 
-Note: Optimizer results can vary slightly with the Flow and Everest versions.
+In our latest run (OPM Flow 2026.04 and Everest 26.0.0rc0, in the CompuFlair app), this Everest config raised the NPV from **1,859 million USD** for the starting plan to **2,701 million USD**, an increase of 45 %. It stopped at its 80-batch limit after 315 Flow runs and 15.6 hours, on a 4-vCPU server running 2 simulations at a time.
+
+Note: Optimizer results can vary slightly with the Flow and Everest versions. An earlier run, with an earlier Flow version, reached 2,660 million USD with 297 Flow runs.
+
+## Benchmark: can your optimizer beat 3,016 million USD?
+
+Use this case to test the optimizer you already have, from any vendor. Optimize the same 80 controls, then compare your best plan with the best plans below. Every number in the table is the NPV of a full OPM Flow run, computed by `everest/jobs/npv.py`.
+
+| Method | Best NPV (million USD) | Notes |
+|---|---|---|
+| Starting plan | 1,859 | `initial_guess` values in `everest/config_opt1.yml` |
+| AI proxy: adaptive kriging (Dakota `efficient_global`) | — | Stops with an error before the first simulation: 80 variables is above its limit of 64. Reproduce it with [compu-flair/reservoir_proxy_optimization](https://github.com/compu-flair/reservoir_proxy_optimization). |
+| Everest (`config_opt1.yml`) | 2,701 | 315 Flow runs, 15.6 hours |
+| CompuFlair AI surrogate | **3,016** | Plan found with the surrogate, then re-run in OPM Flow. 188 plans within 3 % of it, each re-run in OPM Flow; all of them beat Everest's best by at least $200 millions. |
+
+All results use OPM Flow 2026.04 (Everest 26.0.0rc0 for the Everest run).
+
+### Rules
+
+The test only means something if it matches what you can do on your own field. There, you won't have anyone else's best plan.
+
+1. **Start from the starting plan** (the `initial_guess` values in `config_opt1.yml`), or from a random plan within the bounds. Never start from, or add, a plan you saw in our posts or videos.
+2. **Keep the problem the same:** the 80 controls and their bounds, the prediction deck (`NORNE_PRED.DATA.tmpl`), the history run, `prices.yml` and `npv.py`. Do not shut in or open other wells, and do not change the dates or the intervals.
+3. **Score your best plan in OPM Flow.** Put your controls into `NORNE_PRED.DATA.tmpl`, run it with `flow`, and compute its NPV with `npv.py`, as in the `forward_model` of `config_opt1.yml`:
+   ```bash
+   flow NORNE_PRED
+   python jobs/npv.py -s NORNE_PRED -p input/prices.yml -o npv --start-case hist/NORNE_HIST
+   ```
+   If your optimizer uses another simulator or a proxy, its own NPV does not count; only the OPM Flow NPV does.
+4. **Report how you got there:** your best NPV, the optimizer and its settings, the number of simulations, the wall-clock time and the hardware.
+
+If you run it, we'd like to hear your result. Post it in the comments of our LinkedIn post.
 
 ## License and credit
 
